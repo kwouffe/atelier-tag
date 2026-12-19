@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Atelier Tag — Scanner de vêtements & métadonnées IA</title>
+    <meta
+      name="description"
+      content="Photographiez un vêtement depuis votre téléphone pour en déduire automatiquement le type, la palette de couleurs, la matière, le motif, la saison et les tags."
+    />
+    <meta name="theme-color" content="#FAF8F5" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Atelier Tag" />
+
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/png" href="./assets/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="./styles/main.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-inner">
+        <a href="#scanner" class="brand" id="brandHomeBtn">
+          <img
+            src="./assets/icons/icon-192.png"
+            alt="Atelier Tag"
+            class="brand-mark"
+            width="34"
+            height="34"
+          />
+          <span class="brand-title">Atelier Tag</span>
+        </a>
+
+        <button
+          type="button"
+          class="engine-trigger"
+          id="openSettingsBtn"
+          aria-label="Configurer le moteur d'analyse"
+        >
+          <span class="engine-dot" id="headerEngineDot"></span>
+          <span id="headerEngineLabel">IA Locale</span>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+            />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- ==================== SCANNER VIEW ==================== -->
+      <section class="view active" id="scannerView" aria-label="Scanner de vêtement">
+        <!-- Empty / Capture State -->
+        <div id="captureEmptyState">
+          <div class="hero-intro">
+            <h1>Photographiez un vêtement, obtenez sa fiche.</h1>
+            <p>
+              Type, palette de couleurs, matière, motif, saison et tags — analysés
+              directement sur votre téléphone.
+            </p>
+          </div>
+
+          <div class="capture-stage" id="dropZone">
+            <div class="viewfinder-box">
+              <div class="viewfinder-icon" aria-hidden="true">
+                <svg
+                  width="26"
+                  height="26"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+                  />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+              </div>
+              <p class="viewfinder-title">Capturer ou importer une pièce</p>
+              <p class="viewfinder-hint">
+                Posez le vêtement à plat sur un fond neutre pour une colorimétrie optimale.
+              </p>
+
+              <div class="capture-actions">
+                <button
+                  type="button"
+                  class="btn btn-accent"
+                  id="takePhotoBtn"
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+                    />
+                    <circle cx="12" cy="13" r="4" />
+                  </svg>
+                  Prendre une photo
+                </button>
+
+                <div class="capture-secondary-row">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    id="pickGalleryBtn"
+                  >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <polyline points="21 15 16 10 5 21" />
+                    </svg>
+                    Galerie / Fichier
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    id="liveCameraBtn"
+                  >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.618v6.764a1 1 0 0 1-1.447.894L15 14v-4z" />
+                      <rect x="3" y="6" width="12" height="12" rx="2" />
+                    </svg>
+                    Visée en direct
+                  </button>
+                </div>
+              </div>
+
+              <!-- Native mobile camera & gallery inputs -->
+              <input
+                type="file"
+                id="cameraInput"
+                accept="image/*"
+                capture="environment"
+                class="sr-only"
+              />
+              <input
+                type="file"
+                id="galleryInput"
+                accept="image/*"
+                class="sr-only"
+              />
+            </div>
+          </div>
+
+          <!-- Sample Clothes for Instant Testing -->
+          <div class="samples-section">
+            <div class="section-kicker">
+              <span>Tester immédiatement</span>
+              <span>3 exemples réels</span>
+            </div>
+            <div class="samples-grid">
+              <button
+                type="button"
+                class="sample-card"
+                data-sample="./assets/samples/veste-denim.jpg"
+                id="sampleDenimBtn"
+              >
+                <img
+                  src="./assets/samples/veste-denim.jpg"
+                  alt="Veste en jean indigo"
+                  loading="lazy"
+                />
+                <span class="sample-card-label">Veste en jean</span>
+              </button>
+
+              <button
+                type="button"
+                class="sample-card"
+                data-sample="./assets/samples/pull-mariniere.jpg"
+                id="sampleMariniereBtn"
+              >
+                <img
+                  src="./assets/samples/pull-mariniere.jpg"
+                  alt="Pull marinière rayé"
+                  loading="lazy"
+                />
+                <span class="sample-card-label">Pull marinière</span>
+              </button>
+
+              <button
+                type="button"
+                class="sample-card"
+                data-sample="./assets/samples/robe-lin.jpg"
+                id="sampleLinenBtn"
+              >
+                <img
+                  src="./assets/samples/robe-lin.jpg"
+                  alt="Robe chemise en lin terracotta"
+                  loading="lazy"
+                />
+                <span class="sample-card-label">Robe en lin</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result / Garment Sheet State -->
+        <div class="result-workspace" id="resultWorkspace">
+          <!-- Photo & Extracted Color Palette Column -->
+          <div class="photo-column">
+            <div class="photo-frame">
+              <div class="photo-preview-wrap">
+                <img id="resultImage" alt="Vêtement photographié" />
+                <button
+                  type="button"
+                  class="photo-retake-btn"
+                  id="newPhotoBtn"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="15 18 9 12 15 6" />
+                  </svg>
+                  Nouvelle photo
+                </button>
+              </div>
+              <div class="color-ribbon" id="colorRibbon"></div>
+              <div class="palette-panel">
+                <div class="palette-header">
+                  <span class="palette-title">Palette extraite</span>
+                  <span class="palette-meta" id="paletteToneMeta">—</span>
+                </div>
+                <div class="swatch-list" id="swatchList"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Metadata & Tags Column -->
+          <div>
+            <div class="analysis-status" id="analysisStatus" role="status" aria-live="polite">
+              <div class="status-row">
+                <span id="statusMessage">Analyse du vêtement…</span>
+                <span class="status-spinner" aria-hidden="true"></span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="statusProgressFill"></div>
+              </div>
+            </div>
+
+            <div class="details-card">
+              <div class="identity-top">
+                <div class="badge-row">
+                  <span class="meta-pill accent" id="resultCategoryBadge">Analyse…</span>
+                  <span class="meta-pill mono" id="resultConfidenceBadge"></span>
+                </div>
+                <span class="meta-pill" id="resultEngineBadge">Couleurs + IA</span>
+              </div>
+
+              <label for="fieldGarmentType" class="sr-only">Type de vêtement</label>
+              <input
+                type="text"
+                id="fieldGarmentType"
+                class="garment-title-input"
+                placeholder="Type de vêtement…"
+                autocomplete="off"
+              />
+
+              <div class="alternatives-row" id="alternativesRow"></div>
+
+              <div class="attr-grid">
+                <div class="attr-field">
+                  <label for="fieldCategory">Catégorie</label>
+                  <select id="fieldCategory" class="attr-select">
+                    <option value="Haut">Haut</option>
+                    <option value="Manteau / Veste">Manteau / Veste</option>
+                    <option value="Robe / Combi">Robe / Combi</option>
+                    <option value="Bas">Bas</option>
+                    <option value="Chaussures">Chaussures</option>
+                    <option value="Accessoire">Accessoire</option>
+                  </select>
+                </div>
+
+                <div class="attr-field">
+                  <label for="fieldPrimaryColor">Couleur principale</label>
+                  <input type="text" id="fieldPrimaryColor" class="attr-input" />
+                </div>
+
+                <div class="attr-field">
+                  <label for="fieldMaterial">Matière</label>
+                  <input type="text" id="fieldMaterial" class="attr-input" />
+                </div>
+
+                <div class="attr-field">
+                  <label for="fieldPattern">Motif</label>
+                  <input type="text" id="fieldPattern" class="attr-input" />
+                </div>
+
+                <div class="attr-field">
+                  <label for="fieldSeason">Saison</label>
+                  <select id="fieldSeason" class="attr-select">
+                    <option value="Été">Été</option>
+                    <option value="Mi-saison (Printemps / Automne)">Mi-saison (Printemps / Automne)</option>
+                    <option value="Hiver">Hiver</option>
+                    <option value="Toutes saisons">Toutes saisons</option>
+                  </select>
+                </div>
+
+                <div class="attr-field">
+                  <label for="fieldStyle">Style</label>
+                  <input type="text" id="fieldStyle" class="attr-input" />
+                </div>
+
+                <div class="attr-field">
+                  <label for="fieldCut">Coupe / Détails</label>
+                  <input type="text" id="fieldCut" class="attr-input" placeholder="ex: Manches longues" />
+                </div>
+
+                <div class="attr-field">
+                  <label for="fieldBrand">Marque (optionnel)</label>
+                  <input type="text" id="fieldBrand" class="attr-input" placeholder="ex: Sézane, Levi's…" />
+                </div>
+
+                <div class="attr-field full-width">
+                  <label for="fieldNotes">Notes personnelles</label>
+                  <input
+                    type="text"
+                    id="fieldNotes"
+                    class="attr-input"
+                    placeholder="Taille, prix d'achat, état, occasion…"
+                  />
+                </div>
+              </div>
+
+              <!-- Optional Gemini Vision styling/care tips -->
+              <div class="insights-box" id="geminiInsightsBox">
+                <div class="insight-line" id="insightCare"></div>
+                <div class="insight-line" id="insightStyling"></div>
+              </div>
+
+              <!-- Editable Tags -->
+              <div class="tags-section">
+                <div class="section-kicker" style="margin-bottom: 4px">
+                  <span>Tags générés</span>
+                  <button type="button" class="alt-chip" id="regenerateTagsBtn">
+                    Actualiser
+                  </button>
+                </div>
+                <div class="tags-list" id="tagsList"></div>
+                <form class="tag-add-form" id="addTagForm">
+                  <input
+                    type="text"
+                    id="newTagInput"
+                    placeholder="Ajouter un tag (ex: favori, bureau, taille M)…"
+                    autocomplete="off"
+                  />
+                  <button type="submit" class="btn btn-secondary btn-sm">Ajouter</button>
+                </form>
+              </div>
+
+              <!-- Actions -->
+              <div class="result-actions">
+                <button type="button" class="btn btn-accent" id="saveGarmentBtn">
+                  Enregistrer dans mon dressing
+                </button>
+
+                <div class="result-secondary-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" id="copyJsonBtn">
+                    Copier JSON
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="shareGarmentBtn">
+                    Partager / Export
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-danger-ghost btn-sm"
+                    id="deleteGarmentBtn"
+                    style="display: none"
+                  >
+                    Supprimer
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== WARDROBE VIEW ==================== -->
+      <section class="view" id="wardrobeView" aria-label="Mon dressing">
+        <div class="wardrobe-header">
+          <div>
+            <h2>Mon dressing</h2>
+            <p class="wardrobe-count" id="wardrobeCountLabel">0 pièce enregistrée</p>
+          </div>
+          <div class="wardrobe-export-btns">
+            <button type="button" class="btn btn-secondary btn-sm" id="exportCsvBtn">
+              CSV
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="exportJsonBtn">
+              JSON
+            </button>
+          </div>
+        </div>
+
+        <div class="wardrobe-toolbar">
+          <div class="search-wrap">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="search"
+              id="wardrobeSearch"
+              class="search-input"
+              placeholder="Rechercher par type, couleur, matière, tag…"
+            />
+          </div>
+
+          <div class="filter-strip" id="categoryFilterStrip" role="tablist" aria-label="Filtrer par catégorie"></div>
+        </div>
+
+        <div class="wardrobe-grid" id="wardrobeGrid"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="bottom-nav" aria-label="Navigation principale">
+      <div class="bottom-nav-inner">
+        <button type="button" class="nav-tab active" data-view="scanner" id="navScannerBtn">
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg>
+          Scanner
+        </button>
+
+        <button type="button" class="nav-tab" data-view="wardrobe" id="navWardrobeBtn">
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+          </svg>
+          Mon dressing
+          <span class="nav-badge" id="navWardrobeBadge">0</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Settings Modal -->
+    <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h3 id="settingsModalTitle">Moteur d'analyse</h3>
+          <button type="button" class="modal-close" id="closeSettingsBtn" aria-label="Fermer">×</button>
+        </div>
+
+        <label class="engine-option" id="optionLocalCard">
+          <input type="radio" name="analysisEngine" value="local" id="engineLocalRadio" />
+          <div>
+            <div class="engine-option-title">IA Locale dans le navigateur (Gratuit)</div>
+            <div class="engine-option-desc">
+              Modèle CLIP quantifié + colorimétrie CIELAB. Zéro clé API, 100 % privé : vos photos restent sur votre téléphone.
+            </div>
+          </div>
+        </label>
+
+        <label class="engine-option" id="optionGeminiCard">
+          <input type="radio" name="analysisEngine" value="gemini" id="engineGeminiRadio" />
+          <div>
+            <div class="engine-option-title">Gemini Vision (Optionnel · Clé API)</div>
+            <div class="engine-option-desc">
+              Analyse avancée via <code>gemini-4-hydrogen</code> : marque visible, coupe détaillée, conseils d'entretien et associations.
+            </div>
+          </div>
+        </label>
+
+        <div class="api-key-group" id="geminiKeyGroup" style="display: none">
+          <label for="geminiApiKeyInput">Clé API Google AI Studio</label>
+          <input
+            type="password"
+            id="geminiApiKeyInput"
+            class="attr-input"
+            placeholder="AIza…"
+            autocomplete="off"
+          />
+          <small>
+            Stockée uniquement dans le <code>localStorage</code> de votre appareil (avec <code>store: false</code>).
+            Obtenez une clé sur
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">
+              aistudio.google.com/apikey
+            </a>.
+          </small>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 18px">
+          <button type="button" class="btn btn-accent" id="saveSettingsBtn" style="flex: 1">
+            Enregistrer
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Camera Viewfinder Modal -->
+    <div class="modal-backdrop" id="cameraModal" role="dialog" aria-modal="true" aria-label="Caméra en direct">
+      <div class="modal-sheet camera-sheet">
+        <div class="camera-viewport">
+          <video id="cameraVideo" autoplay playsinline muted></video>
+          <div class="camera-guide" aria-hidden="true"></div>
+        </div>
+        <div class="camera-controls">
+          <button type="button" class="camera-ctrl-btn" id="closeCameraBtn">Annuler</button>
+          <button type="button" class="shutter-btn" id="shutterBtn" aria-label="Prendre la photo"></button>
+          <button type="button" class="camera-ctrl-btn" id="flipCameraBtn">Inverser</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
